@@ -5,3 +5,16 @@ CREATE DATABASE IF NOT EXISTS gym_tracker
   DEFAULT COLLATE utf8mb4_0900_ai_ci;
 
 USE gym_tracker;
+
+-- Members are created first so workouts can reference their IDs.
+CREATE TABLE IF NOT EXISTS members (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(150) NOT NULL,
+  fitness_goal TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT chk_members_name CHECK (name REGEXP '[^[:space:]]'),
+  CONSTRAINT chk_members_fitness_goal CHECK (fitness_goal REGEXP '[^[:space:]]')
+) ENGINE = InnoDB
+  DEFAULT CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_0900_ai_ci;
