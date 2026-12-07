@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+var members = [];
 
 function validateMemberInput({ name, fitnessGoal }) {
   const errors = [];
@@ -41,3 +42,5 @@ router.post('/add', (req, res) => {
       data: newMember,
     });
   });
+
+module.exports = router;
