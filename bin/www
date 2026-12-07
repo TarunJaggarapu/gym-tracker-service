@@ -5,6 +5,7 @@
  */
 
 var app = require('../app');
+var getPool = require('../config/db');
 var debug = require('debug')('gym-tracker-service:server');
 var http = require('http');
 
@@ -22,12 +23,32 @@ app.set('port', port);
 var server = http.createServer(app);
 
 /**
- * Listen on provided port, on all network interfaces.
+ * Verify database access before accepting requests.
  */
 
-server.listen(port);
 server.on('error', onError);
 server.on('listening', onListening);
+startServer();
+
+async function startServer() {
+  var pool;
+  try {
+    pool = getPool();
+    await pool.query('SELECT 1 FROM members LIMIT 1');
+  } catch (error) {
+    console.error('MySQL startup check failed. Check that MySQL is running and review your DB_* settings, schema, and application user grants.');
+    if (pool) {
+      await pool.end().catch(function() {
+        console.error('Could not close the MySQL pool.');
+      });
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log('MySQL connection verified.');
+  server.listen(port);
+}
 
 /**
  * Normalize a port into a number, string, or false.
