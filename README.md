@@ -1,9 +1,8 @@
 # Gym Tracker Service
 
-This repository contains the Express backend for Gym Tracker. The MySQL schema
-can be initialized independently of the APIs. Member data is still held in
-memory, and the workout endpoint still returns the submitted entry without
-storing it. Connecting Express to MySQL is a separate step.
+This repository contains the Express backend for Gym Tracker. Express verifies
+MySQL access at startup. The member endpoint still stores entries in memory,
+and the workout endpoint still returns submitted entries without storing them.
 
 ## Set up the local database
 
@@ -37,6 +36,53 @@ storing it. Connecting Express to MySQL is a separate step.
 You can rerun the setup command. Each object is created only if it is missing,
 so existing rows are preserved. Changes to existing table definitions require
 a separate migration.
+
+## Connect Express to MySQL
+
+Use Node.js **22.9.0 or later** for the built-in `--env-file-if-exists` option.
+Run these steps from the repository root after initializing the schema.
+
+1. On a fresh local setup, sign in to MySQL as an administrator and create the
+   application account. Replace the password placeholder with a strong,
+   unique password. If the account is already provisioned, use its existing
+   credentials.
+
+   ```sql
+   CREATE USER 'gym_tracker_app'@'127.0.0.1'
+     IDENTIFIED BY 'REPLACE_WITH_A_STRONG_UNIQUE_PASSWORD';
+   GRANT SELECT ON gym_tracker.members TO 'gym_tracker_app'@'127.0.0.1';
+   ```
+
+   The server uses this account to read the `members` table during startup.
+   Use the administrator account for schema setup.
+
+2. If you do not already have a local `.env`, copy the example.
+
+   ```sh
+   cp .env.example .env
+   chmod 600 .env
+   ```
+
+   Put the application account password in `DB_PASSWORD` in `.env` and check
+   the host, port, username, and database. For local MySQL password
+   authentication, set `DB_SERVER_PUBLIC_KEY_FILE` to the absolute path of the
+   server's trusted public key. On an Apple Silicon Homebrew install, this is
+   typically `/opt/homebrew/var/mysql/public_key.pem`. On other installs, check
+   `caching_sha2_password_public_key_path` and `datadir` in MySQL. This is the
+   server's public key used for authentication. Git ignores the local `.env`.
+
+3. Install dependencies and start Express.
+
+   ```sh
+   npm ci
+   npm start
+   ```
+
+   Expect `MySQL connection verified.` before the server starts accepting
+   requests. The startup query succeeds even if `members` is empty. If the
+   check fails, confirm MySQL is running, verify the `DB_*` settings and public
+   key path, and check that the application account has `SELECT` on
+   `gym_tracker.members`. Restart the application after correcting the settings.
 
 ## Test the schema locally
 
